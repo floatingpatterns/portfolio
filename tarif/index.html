@@ -142,6 +142,14 @@
     .shot img { display: block; width: 100%; height: auto; }
     .shot:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 
+    /* animated screen: one phone-sized video, centered in the column */
+    .screen-video-wrap { display: flex; justify-content: center; width: 100%; }
+    .screen-video {
+      display: block; box-sizing: border-box;
+      width: 100%; max-width: 320px; height: auto; aspect-ratio: 520 / 1030;
+      border: 2px solid #2c2c2b; border-radius: 14px; background: #fff;
+    }
+
     /* lightbox overlay: full screen, warm translucent blur, hidden by default */
     #lb {
       position: fixed; inset: 0; z-index: 100;
@@ -305,8 +313,8 @@
             <div class="stack">
               <div class="unit unit--tight">
                 <div class="text"><p>Перед подачей заявки организация должна быть аккредитована как регулируемый субъект. Для этого представитель должен убедиться в актуальности данных и дополнить при необходимости. Мы агрегируем большую часть сведений из открытых государственных реестров. Это позволило сократить процедуру прохождения аккредитации до нескольких простых шагов:</p></div>
-                <!-- Скриншот шагов аккредитации: положите файл tarif/assets/img/accreditation.png. Пока файла нет, блок не показывается. -->
-                <button class="shot" type="button" aria-label="Открыть скриншот"><img src="assets/img/accreditation.png" loading="lazy" alt="Шаги аккредитации" onerror="this.closest('.shot').style.display='none'"></button>
+                <!-- Анимация шагов аккредитации: файл tarif/assets/video/ias-tarif-flow.webm -->
+                <div class="screen-video-wrap"><video class="screen-video" autoplay loop muted playsinline preload="metadata" width="520" height="1030" aria-label="Шаги аккредитации: анимация заполнения формы"><source src="assets/video/ias-tarif-flow.webm" type="video/webm"></video></div>
               </div>
             </div>
           </div>
@@ -521,6 +529,24 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") close();
     });
+  })();
+</script>
+<script>
+  (function () {
+    var vs = document.querySelectorAll(".screen-video");
+    if (!vs.length) return;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      vs.forEach(function (v) { v.removeAttribute("autoplay"); v.pause(); v.controls = true; });
+      return;
+    }
+    if (!("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) { var p = e.target.play(); if (p && p.catch) p.catch(function () {}); }
+        else e.target.pause();
+      });
+    }, { threshold: 0.25 });
+    vs.forEach(function (v) { io.observe(v); });
   })();
 </script>
 <script src="../transition.js"></script>
